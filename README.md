@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="images/logo.png" width="120" alt="Kobra Smart Home logo">
+</p>
+
 # Kobra Glass
 
 A phone-first Home Assistant dashboard inspired by the iOS Weather app: a blue-grey gradient, frosted-glass blocks, white text and warm orange accents. Animated weather in the header, a big clock, a personal greeting, swipeable notifications, widget-style tiles and room pop-ups, all on a single page.
