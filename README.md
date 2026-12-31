@@ -17,6 +17,14 @@ This is the starter dashboard from [`dashboard.yaml`](dashboard.yaml), shown wit
 | :---: | :---: | :---: |
 | <img src="images/home-day.jpg" width="270" alt="Start page during the day"> | <img src="images/home-night.jpg" width="270" alt="Start page at night"> | <img src="images/living-room.jpg" width="270" alt="Living room pop-up"> |
 
+## Live weather
+
+The scene behind the clock follows your weather entity: sun, moon and stars, clouds, rain, snow, fog and lightning.
+
+| Partly cloudy | Rain | Snow |
+| :---: | :---: | :---: |
+| <img src="images/weather-sun.webp" width="270" alt="Clouds drifting past the sun"> | <img src="images/weather-rain.webp" width="270" alt="Animated rain"> | <img src="images/weather-snow.webp" width="270" alt="Animated snow at night"> |
+
 ## What you can build with it
 
 These pop-ups come from the author's own dashboard (in Dutch). They are not included, but show how far you can take the same style.
