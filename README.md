@@ -25,6 +25,8 @@ The scene behind the clock follows your weather entity: sun, moon and stars, clo
 | :---: | :---: | :---: |
 | <img src="images/weather-sun.webp" width="270" alt="Clouds drifting past the sun"> | <img src="images/weather-rain.webp" width="270" alt="Animated rain"> | <img src="images/weather-snow.webp" width="270" alt="Animated snow at night"> |
 
+▶️ [Watch it in action on YouTube](https://youtube.com/shorts/0J3ys6CCReg) (30 seconds, in Dutch)
+
 ## What you can build with it
 
 These pop-ups come from the author's own dashboard (in Dutch). They are not included, but show how far you can take the same style.
