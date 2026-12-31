@@ -151,7 +151,7 @@ tap_action:
 
 ## Credits
 
-Made by [Roy75](https://github.com/Roy75). Also check out [Kobra Black](https://github.com/Roy75/Kobra), a true black theme for Home Assistant, and my [Home Assistant automations](https://github.com/Roy75/home-assistant-automations) (in Dutch). Built on the excellent work of the authors of the cards listed above.
+Made by [Roy75](https://github.com/Roy75). Also check out [Kobra Black](https://github.com/Roy75/kobra-black), a true black theme for Home Assistant, and my [Home Assistant automations](https://github.com/Roy75/home-assistant-automations) (in Dutch). Built on the excellent work of the authors of the cards listed above.
 
 ## License
 
