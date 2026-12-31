@@ -1,0 +1,793 @@
+# Kobra Glass – iOS Weather-style mobile dashboard for Home Assistant
+# Starter configuration: replace the example entity IDs with your own.
+# Paste into: Dashboard → ⋮ → Edit dashboard → ⋮ → Raw configuration editor
+#
+# Required (HACS): button-card, bubble-card, card-mod, swipe-card,
+# navbar-card, mushroom (mod-card is included with card-mod).
+button_card_templates:
+  glass_notice:
+    custom_fields:
+      line: |
+        [[[
+          const t = String(variables.text || '')
+            .replace(/^[\p{Extended_Pictographic}️‍\s]+/u, '').trim();
+          const k = variables.color;
+          return `<div style="display:flex;align-items:center;gap:9px">
+                    <span style="flex:0 0 9px;width:9px;height:9px;border-radius:50%;
+                                 background:${k};box-shadow:0 0 8px ${k}"></span>
+                    <span>${t}</span>
+                  </div>`;
+        ]]]
+    show_icon: false
+    show_label: false
+    show_name: false
+    show_state: false
+    styles:
+      card:
+      - background: none
+      - box-shadow: none
+      - border: none
+      - border-radius: 0
+      - padding: 3px 0
+      - backdrop-filter: none
+      custom_fields:
+        line:
+        - justify-self: start
+        - text-align: left
+        - font-size: 13.5px
+        - line-height: 1.35
+        - color: rgba(255,255,255,0.85)
+        - white-space: normal
+      grid:
+      - grid-template-areas: '"line"'
+      - grid-template-columns: 1fr
+    tap_action:
+      action: none
+    variables:
+      color: '#e0952e'
+      text: ''
+  glass_tile:
+    custom_fields:
+      title: '[[[ return variables.title ]]]'
+      value: '[[[ return variables.value ]]]'
+      sub: '[[[ return variables.sub || '''' ]]]'
+    show_icon: true
+    show_label: false
+    show_name: false
+    show_state: false
+    styles:
+      card:
+      - background: rgba(72,86,110,0.42)
+      - border: 1px solid rgba(255,255,255,0.10)
+      - box-shadow: 0 2px 10px rgba(20,30,50,0.10)
+      - backdrop-filter: blur(14px) saturate(160%)
+      - -webkit-backdrop-filter: blur(14px) saturate(160%)
+      - padding: 10px 12px
+      - border-radius: 18px
+      custom_fields:
+        title:
+        - grid-area: title
+        - justify-self: start
+        - font-size: 10.5px
+        - font-weight: 500
+        - letter-spacing: 1px
+        - text-transform: uppercase
+        - color: rgba(255,255,255,0.65)
+        - white-space: nowrap
+        - overflow: hidden
+        - text-overflow: ellipsis
+        - max-width: 100%
+        value:
+        - grid-area: value
+        - justify-self: start
+        - font-size: 20px
+        - font-weight: 600
+        - color: '#ffffff'
+        - margin-top: 6px
+        - white-space: nowrap
+        - overflow: hidden
+        - text-overflow: ellipsis
+        - max-width: 100%
+        sub:
+        - grid-area: sub
+        - justify-self: start
+        - font-size: 12px
+        - color: rgba(255,255,255,0.75)
+        - white-space: nowrap
+        - overflow: hidden
+        - text-overflow: ellipsis
+        - max-width: 100%
+        - min-height: 15px
+      grid:
+      - grid-template-areas: '"i title" "value value" "sub sub"'
+      - grid-template-columns: 18px minmax(0,1fr)
+      - grid-template-rows: auto auto auto
+      - column-gap: 6px
+      - row-gap: 2px
+      - align-items: center
+      icon:
+      - width: 16px
+      - color: '[[[ return variables.active ? ''#f0a64a'' : ''rgba(255,255,255,0.65)'' ]]]'
+      img_cell:
+      - grid-area: i
+      - width: 18px
+      - height: 18px
+      - justify-self: start
+      - background: none
+      - border: none
+      - box-shadow: none
+    tap_action:
+      action: more-info
+    variables:
+      active: false
+      title: ''
+      value: ''
+      sub: ''
+views:
+- title: Home
+  path: home
+  icon: mdi:home
+  background: |
+    linear-gradient(175deg, #93a2b6 0%, #75849b 45%, #586680 100%)
+  cards:
+  - type: custom:mod-card
+    card_mod:
+      style: |
+        ha-card {
+          padding: 22px 18px 18px;
+          border-radius: 30px;
+          background: linear-gradient(170deg, rgba(120,136,160,0.38) 0%, rgba(96,111,135,0.30) 100%);
+          backdrop-filter: blur(28px) saturate(170%);
+          -webkit-backdrop-filter: blur(28px) saturate(170%);
+          border: 1px solid rgba(255,255,255,0.10);
+          box-shadow: 0 20px 50px rgba(20,30,50,0.35);
+          --vertical-stack-card-gap: 4px;
+          --grid-card-gap: 10px;
+        }
+        {% if is_state('sun.sun', 'below_horizon') %}
+        ha-card {
+          background: linear-gradient(170deg, rgba(40,48,66,0.70) 0%, rgba(24,30,44,0.72) 100%) !important;
+          box-shadow: 0 20px 50px rgba(10,15,30,0.45), 0 0 0 100vmax rgba(10,13,22,0.72) !important;
+        }
+        {% endif %}
+    card:
+      type: vertical-stack
+      cards:
+      - custom_fields:
+          greeting: |
+            [[[
+              const u = new Date().getHours();
+              const g = u < 6 ? 'Good night' : u < 12 ? 'Good morning' : u < 18 ? 'Good afternoon' : 'Good evening';
+              const n = (user && user.name) ? user.name.split(' ')[0] : '';
+              return n ? `${g}, ${n}.` : `${g}.`;
+            ]]]
+          clock:
+            card:
+              type: custom:button-card
+              entity: sensor.time
+              show_icon: false
+              show_name: false
+              show_state: false
+              tap_action:
+                action: more-info
+              custom_fields:
+                t: '[[[ return entity.state ]]]'
+              styles:
+                card:
+                - background: none
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+                - cursor: pointer
+                grid:
+                - grid-template-areas: '"t"'
+                custom_fields:
+                  t:
+                  - justify-self: start
+                  - font-size: 76px
+                  - font-weight: 200
+                  - line-height: 1
+                  - letter-spacing: -1px
+                  - color: '#ffffff'
+          top: |
+            [[[
+              const w = states['weather.home'];
+              const c = w ? w.state : 'unknown';
+              const tb = states['climate.living_room']?.attributes.current_temperature;
+              const inside = tb != null ? Math.round(tb) + '°' : '';
+              const names = {
+                'sunny':'Sunny','clear-night':'Clear','partlycloudy':'Partly cloudy',
+                'cloudy':'Cloudy','rainy':'Rain','pouring':'Pouring','fog':'Fog',
+                'snowy':'Snow','snowy-rainy':'Sleet','windy':'Windy',
+                'windy-variant':'Windy','lightning':'Lightning','lightning-rainy':'Thunderstorms',
+                'hail':'Hail','exceptional':'Extreme'
+              };
+              const icons = {
+                'sunny':'weather-sunny','clear-night':'weather-night','partlycloudy':'weather-partly-cloudy',
+                'cloudy':'weather-cloudy','rainy':'weather-rainy','pouring':'weather-pouring','fog':'weather-fog',
+                'snowy':'weather-snowy','snowy-rainy':'weather-snowy-rainy','windy':'weather-windy',
+                'windy-variant':'weather-windy-variant','lightning':'weather-lightning',
+                'lightning-rainy':'weather-lightning-rainy','hail':'weather-hail','exceptional':'alert-outline'
+              };
+              const t = w && w.attributes.temperature != null ? Math.round(w.attributes.temperature) + '°' : '–';
+              const datum = new Date().toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'})
+                              .replace(/\./g,'').toUpperCase();
+              return `
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%">
+                  <div>
+                    <div style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:2.2px;color:rgba(255,255,255,0.92)">
+                      <span style="width:8px;height:8px;border-radius:50%;background:#e0952e;box-shadow:0 0 8px #e0952e"></span>HOME
+                      ${inside ? `<span style="font-weight:400;letter-spacing:1px;color:rgba(255,255,255,0.85)">${inside}</span>` : ''}
+                    </div>
+                    <div style="font-size:11px;letter-spacing:1px;color:rgba(255,255,255,0.85);margin-top:5px">${datum}</div>
+                  </div>
+                </div>`;
+            ]]]
+          wx: |
+            [[[
+              const w = states['weather.home'];
+              let c = w ? w.state : 'cloudy';
+              const night = states['sun.sun']?.state === 'below_horizon';
+              if (night && (c === 'sunny' || c === 'partlycloudy')) c = c === 'sunny' ? 'clear-night' : 'night-cloudy';
+
+              let s = 7;
+              const r = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+              const rnd = (a, b) => a + r() * (b - a);
+
+              const clouds = (n, grey, fast) => { let h = ''; for (let i = 0; i < n; i++) { const b = rnd(130, 210);
+                h += `<div class="wx-cl" style="width:${b}px;height:${b*.45}px;top:${rnd(-10,120)}px;
+                      background:${grey ? '#c9ced6' : '#fff'};opacity:${grey ? rnd(.55,.8) : rnd(.7,.95)};
+                      animation-duration:${rnd(28,48)/(fast?3:1)}s;animation-delay:-${rnd(0,40)}s"></div>`; } return h; };
+              const rain = n => { let h = ''; for (let i = 0; i < n; i++)
+                h += `<div class="wx-dr" style="left:${rnd(0,110)}%;height:${rnd(18,28)}px;
+                      animation-duration:${rnd(.8,1.2)}s;animation-delay:-${rnd(0,1.2)}s"></div>`; return h; };
+              const snow = n => { let h = ''; for (let i = 0; i < n; i++) { const d = rnd(3,6);
+                h += `<div class="wx-sn" style="left:${rnd(-5,100)}%;width:${d}px;height:${d}px;
+                      animation-duration:${rnd(6,11)}s;animation-delay:-${rnd(0,11)}s"></div>`; } return h; };
+              const sun = () => `<div class="wx-glow" style="width:280px;height:280px;right:-70px;top:-90px;
+                      background:radial-gradient(circle,rgba(255,196,90,.75) 0%,rgba(255,196,90,0) 65%)"></div>`;
+              const moon = () => { let h = `<div class="wx-glow" style="width:210px;height:210px;right:-40px;top:-60px;
+                      background:radial-gradient(circle,rgba(170,190,230,.7) 0%,rgba(170,190,230,0) 60%)"></div>`;
+                for (let i = 0; i < 22; i++) h += `<div class="wx-st" style="left:${rnd(0,100)}%;top:${rnd(0,170)}px;animation-delay:-${rnd(0,3)}s"></div>`;
+                return h; };
+              const mist = () => { let h = ''; for (let i = 0; i < 4; i++)
+                h += `<div class="wx-mb" style="top:${30+i*48}px;animation-delay:-${i*3}s"></div>`; return h; };
+
+              const scene = {
+                'sunny':           () => sun(),
+                'partlycloudy':    () => sun() + clouds(3, false),
+                'cloudy':          () => clouds(6, true),
+                'rainy':           () => clouds(4, true) + rain(28),
+                'pouring':         () => clouds(5, true) + rain(40),
+                'lightning':       () => clouds(5, true) + '<div class="wx-fl"></div>',
+                'lightning-rainy': () => clouds(5, true) + rain(26) + '<div class="wx-fl"></div>',
+                'snowy':           () => clouds(3, true) + snow(40),
+                'snowy-rainy':     () => clouds(4, true) + snow(22) + rain(12),
+                'hail':            () => clouds(4, true) + snow(30),
+                'fog':             () => mist(),
+                'windy':           () => clouds(5, false, true),
+                'windy-variant':   () => clouds(5, true, true),
+                'clear-night':     () => moon(),
+                'night-cloudy':    () => moon() + clouds(3, true)
+              };
+              return (scene[c] || scene['cloudy'])();
+            ]]]
+          weather:
+            card:
+              type: custom:button-card
+              show_icon: false
+              show_name: false
+              show_state: false
+              tap_action:
+                action: more-info
+                entity: weather.home
+              custom_fields:
+                pill: |
+                  [[[
+                    const w = states['weather.home'];
+                    const c = w ? w.state : 'unknown';
+                    const tb = states['climate.living_room']?.attributes.current_temperature;
+                    const inside = tb != null ? Math.round(tb) + '°' : '';
+                    const names = {
+                      'sunny':'Sunny','clear-night':'Clear','partlycloudy':'Partly cloudy',
+                      'cloudy':'Cloudy','rainy':'Rain','pouring':'Pouring','fog':'Fog',
+                      'snowy':'Snow','snowy-rainy':'Sleet','windy':'Windy',
+                      'windy-variant':'Windy','lightning':'Lightning','lightning-rainy':'Thunderstorms',
+                      'hail':'Hail','exceptional':'Extreme'
+                    };
+                    const icons = {
+                      'sunny':'weather-sunny','clear-night':'weather-night','partlycloudy':'weather-partly-cloudy',
+                      'cloudy':'weather-cloudy','rainy':'weather-rainy','pouring':'weather-pouring','fog':'weather-fog',
+                      'snowy':'weather-snowy','snowy-rainy':'weather-snowy-rainy','windy':'weather-windy',
+                      'windy-variant':'weather-windy-variant','lightning':'weather-lightning',
+                      'lightning-rainy':'weather-lightning-rainy','hail':'weather-hail','exceptional':'alert-outline'
+                    };
+                    const t = w && w.attributes.temperature != null ? Math.round(w.attributes.temperature) + '°' : '–';
+                    return `<div style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:20px;
+                                    background:rgba(72,86,110,0.42);border:1px solid rgba(255,255,255,0.10);
+                                    box-shadow:0 2px 10px rgba(20,30,50,0.10);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%)">
+                          <ha-icon icon="mdi:${icons[c] || 'weather-cloudy'}" style="--mdc-icon-size:18px;color:rgba(255,255,255,0.92)"></ha-icon>
+                          <span style="font-size:15px;font-weight:600;color:#ffffff">${t}</span>
+                          <span style="font-size:14px;color:rgba(255,255,255,0.92)">${names[c] || c}</span>
+                        </div>`;
+                  ]]]
+              styles:
+                card:
+                - background: none
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - border-radius: 20px
+                - overflow: visible
+                - cursor: pointer
+                grid:
+                - grid-template-areas: '"pill"'
+        entity: sensor.time
+        extra_styles: |
+          @keyframes wx-drift { from { transform: translateX(-220px) } to { transform: translateX(520px) } }
+          @keyframes wx-fall  { to { transform: translate(-18px, 380px) } }
+          @keyframes wx-snow  { to { transform: translate(30px, 380px) } }
+          @keyframes wx-tw    { 50% { opacity: .15 } }
+          @keyframes wx-flash { 0%, 89%, 93%, 100% { opacity: 0 } 90%, 94% { opacity: .5 } }
+          @keyframes wx-mist  { to { transform: translateX(22%) } }
+          @keyframes wx-pulse { 50% { transform: scale(1.12); opacity: .8 } }
+          .wx-cl   { position: absolute; left: 0; border-radius: 50%; filter: blur(18px); animation: wx-drift linear infinite; }
+          .wx-dr   { position: absolute; top: -30px; width: 2px; border-radius: 1px; background: linear-gradient(transparent, rgba(55,80,115,.6)); animation: wx-fall linear infinite; }
+          .wx-sn   { position: absolute; top: -10px; border-radius: 50%; background: #fff; box-shadow: 0 0 4px rgba(120,140,170,.6); animation: wx-snow linear infinite; }
+          .wx-st   { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #55606e; animation: wx-tw 3s ease-in-out infinite; }
+          .wx-fl   { position: absolute; inset: 0; background: #fff; opacity: 0; animation: wx-flash 7s infinite; }
+          .wx-mb   { position: absolute; left: -40%; width: 180%; height: 38px; background: rgba(255,255,255,.75); filter: blur(14px); animation: wx-mist 14s ease-in-out infinite alternate; }
+          .wx-glow { position: absolute; border-radius: 50%; animation: wx-pulse 6s ease-in-out infinite; }
+        show_icon: false
+        show_name: false
+        show_state: false
+        styles:
+          card:
+          - background: none
+          - box-shadow: none
+          - border: none
+          - border-radius: 0
+          - padding: 0 0 6px
+          - backdrop-filter: none
+          - overflow: visible
+          custom_fields:
+            greeting:
+            - justify-self: start
+            - font-size: 27px
+            - font-weight: 600
+            - color: '#ffffff'
+            clock:
+            - justify-self: start
+            - margin: 34px 0 14px
+            top:
+            - justify-self: stretch
+            wx:
+            - position: absolute
+            - top: -22px
+            - left: -18px
+            - right: -18px
+            - height: 330px
+            - z-index: '-1'
+            - pointer-events: none
+            - overflow: hidden
+            - border-radius: 30px 30px 0 0
+            - -webkit-mask-image: 'linear-gradient(#000 0%, #000 45%, transparent 85%)'
+            - mask-image: 'linear-gradient(#000 0%, #000 45%, transparent 85%)'
+            weather:
+            - position: absolute
+            - top: 0
+            - right: 0
+            - z-index: 2
+          grid:
+          - grid-template-areas: '"top" "clock" "greeting"'
+          - grid-template-columns: 1fr
+        tap_action:
+          action: none
+        triggers_update:
+        - sensor.time
+        - sensor.date
+        - weather.home
+        - climate.living_room
+        - sun.sun
+        type: custom:button-card
+      - type: custom:swipe-card
+        cards:
+        - type: custom:button-card
+          template: glass_notice
+          entity: sensor.daily_water
+          tap_action:
+            action: more-info
+          variables:
+            text: '[[[ return `Water used today: ${Math.round(parseFloat(entity.state) || 0)} litres.` ]]]'
+        - type: custom:button-card
+          template: glass_notice
+          entity: sensor.daily_gas
+          tap_action:
+            action: more-info
+          variables:
+            color: '#7fb3e6'
+            text: '[[[ return `Gas used today: ${(parseFloat(entity.state) || 0).toFixed(2)} m³.` ]]]'
+      - &id001
+        type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+          - background: none
+          - box-shadow: none
+          - border: none
+          - height: 12px
+          - padding: 0
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+        - type: custom:button-card
+          template: glass_tile
+          icon: mdi:home-account
+          entity: person.me
+          tap_action:
+            action: none
+          triggers_update:
+          - person.partner
+          variables:
+            title: Home
+            value: |
+              [[[
+                const p = [['person.me','Me'],['person.partner','Partner']]
+                  .filter(x => states[x[0]]?.state === 'home').map(x => x[1]);
+                return p.length === 0 ? 'Nobody' : p.join(' & ');
+              ]]]
+            sub: |
+              [[[
+                const n = ['person.me','person.partner'].filter(p => states[p]?.state === 'home').length;
+                return n === 2 ? 'Everyone home' : n === 0 ? 'Nobody home' : 'Not everyone home';
+              ]]]
+            active: '[[[ return [''person.me'',''person.partner''].every(p => states[p]?.state === ''home''); ]]]'
+        - type: custom:button-card
+          template: glass_tile
+          icon: mdi:lightbulb-group
+          entity: light.living_room_ceiling
+          tap_action:
+            action: navigate
+            navigation_path: '#living-room'
+          triggers_update:
+          - light.living_room_lamp
+          - light.kitchen
+          variables:
+            title: Lights
+            value: |
+              [[[
+                const on = ['light.living_room_ceiling','light.living_room_lamp','light.kitchen']
+                  .filter(l => states[l]?.state === 'on').length;
+                return on === 0 ? 'All off' : `${on} on`;
+              ]]]
+            sub: Living room & kitchen
+            active: '[[[ return [''light.living_room_ceiling'',''light.living_room_lamp'',''light.kitchen''].some(l => states[l]?.state === ''on''); ]]]'
+        - type: custom:button-card
+          template: glass_tile
+          icon: mdi:thermostat
+          entity: climate.living_room
+          tap_action:
+            action: more-info
+          variables:
+            title: Heating
+            value: '[[[ const t = entity.attributes.temperature; return t != null ? t + ''°'' : ''Off''; ]]]'
+            sub: '[[[ return ''Now '' + (entity.attributes.current_temperature ?? ''–'') + ''°''; ]]]'
+            active: '[[[ return entity.state === ''heat''; ]]]'
+        - type: custom:button-card
+          template: glass_tile
+          icon: mdi:lightning-bolt
+          entity: sensor.power_consumption
+          tap_action:
+            action: more-info
+          variables:
+            title: Power
+            value: '[[[ return Math.round(parseFloat(entity.state) || 0) + '' W''; ]]]'
+            sub: Current usage
+            active: '[[[ return (parseFloat(entity.state) || 0) > 1000; ]]]'
+      - *id001
+      - mobile:
+          mode: docked
+          show_labels: false
+        routes:
+        - icon: mdi:sofa-outline
+          label: Living room
+          tap_action:
+            action: navigate
+            navigation_path: '#living-room'
+        - icon: mdi:thermometer
+          label: Climate
+          tap_action:
+            action: more-info
+            entity: climate.living_room
+          badge:
+            color: '#e0952e'
+            show: '[[[ return states[''climate.living_room'']?.state === ''heat''; ]]]'
+        - icon: mdi:weather-partly-cloudy
+          label: Weather
+          tap_action:
+            action: more-info
+            entity: weather.home
+        - icon: mdi:cog-outline
+          label: Settings
+          tap_action:
+            action: navigate
+            navigation_path: /config/dashboard
+        styles: |
+          .navbar, .navbar-card {
+            --navbar-route-icon-size: 22px;
+            --navbar-background-color: transparent;
+          }
+          .navbar, .navbar.mobile, .navbar.docked {
+            position: relative !important;
+            inset: auto !important;
+            width: 100% !important;
+            margin: 0 !important;
+          }
+          ha-card {
+            background: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            border: none !important;
+            box-shadow: none !important;
+            margin-top: 24px !important;
+          }
+          .navbar, .navbar-card { padding: 0 !important; }
+          .navbar-card {
+            width: 100% !important;
+            box-sizing: border-box;
+            justify-content: space-between !important;
+            gap: 10px !important;
+          }
+          ha-ripple { display: none !important; }
+          .route {
+            flex: 1 1 0 !important;
+            max-width: none !important;
+            height: 50px !important;
+            min-height: 0 !important;
+            padding: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            align-items: center !important;
+            gap: 3px;
+            background: rgba(72,86,110,0.42) !important;
+            border: 1px solid rgba(255,255,255,0.10) !important;
+            border-radius: 24px;
+            box-shadow: 0 2px 10px rgba(20,30,50,0.10) !important;
+            backdrop-filter: blur(14px) saturate(160%);
+            -webkit-backdrop-filter: blur(14px) saturate(160%);
+            box-sizing: border-box;
+            transition: box-shadow .2s ease, transform .2s ease;
+          }
+          .button {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            width: auto !important;
+            height: auto !important;
+            padding: 0 !important;
+            margin: 0 !important;
+          }
+          .button ha-icon { color: rgba(255,255,255,0.92); }
+          .label {
+            color: rgba(255,255,255,0.62);
+            font-size: 9px !important;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin: 0 !important;
+          }
+          .route:active, .route:has(.button.active) {
+            background: rgba(236,170,70,0.18) !important;
+            border: 1.5px solid rgba(214,150,50,0.85) !important;
+            box-shadow: 0 0 14px rgba(236,170,70,0.45) !important;
+            transform: translateY(1px);
+          }
+          .route:active ha-icon, .route:has(.button.active) ha-icon { color: #f0a64a; }
+          .route:active .label, .route:has(.button.active) .label { color: #f0a64a; }
+          .route { position: relative !important; }
+          .button { position: static !important; }
+          .badge {
+            position: absolute !important;
+            top: 8px !important;
+            right: 10px !important;
+            left: auto !important;
+            transform: none !important;
+            box-shadow: 0 0 8px rgba(224,149,46,0.6);
+          }
+
+          /* icons clearly visible on blue-grey */
+          .route ha-icon, .button ha-icon, .icon, .route .icon ha-icon {
+            color: rgba(255,255,255,0.95) !important;
+            --icon-primary-color: rgba(255,255,255,0.95) !important;
+            opacity: 1 !important;
+          }
+          .label { color: rgba(255,255,255,0.8) !important; }
+          .route:has(.button.active) ha-icon, .route:active ha-icon { color: #f0a64a !important; }
+
+          /* no labels under the icons */
+          .label { display: none !important; }
+          .route { gap: 0 !important; }
+        type: custom:navbar-card
+  - type: custom:bubble-card
+    card_type: pop-up
+    hash: '#living-room'
+    name: Living room
+    icon: mdi:sofa-outline
+    show_icon: true
+    show_name: true
+    bg_color: '#75849b'
+    bg_opacity: '100'
+    bg_blur: '28'
+    shadow_opacity: '0'
+    close_on_click: false
+    entity: light.living_room_ceiling
+    tap_action:
+      action: none
+    double_tap_action:
+      action: none
+    hold_action:
+      action: none
+    button_action:
+      tap_action:
+        action: none
+      double_tap_action:
+        action: none
+      hold_action:
+        action: none
+    force_icon: false
+    modules:
+    - default
+    button_type: name
+    sub_button:
+      main:
+      - sub_button_type: default
+        entity: sensor.living_room_temperature
+        show_icon: false
+        state_background: false
+        show_background: false
+        scrolling_effect: false
+        tap_action:
+          action: none
+        state_content: state
+      bottom: []
+    auto_close: '20000'
+    margin_top_mobile: 0px
+    slider_fill_orientation: left
+    slider_value_position: right
+    styles: |
+      .bubble-pop-up-container {
+        border-top: 1px solid rgba(255,255,255,0.10);
+      }
+      /* containers around the header: transparent */
+      .bubble-header-container,
+      .bubble-header {
+        background: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      .bubble-header-container { margin-bottom: 8px !important; }
+      /* only the bar itself: glass */
+      .bubble-button-card-container {
+        background: rgba(72,86,110,0.55) !important;
+        border: 1px solid rgba(255,255,255,0.12) !important;
+        border-radius: 24px !important;
+        box-shadow: 0 2px 10px rgba(20,30,50,0.10) !important;
+        overflow: hidden !important;
+      }
+      .bubble-button-background {
+        background: transparent !important;
+        opacity: 0 !important;
+      }
+      .bubble-name { color: #ffffff !important; font-weight: 600 !important; }
+      .bubble-state, .bubble-sub-button, .bubble-sub-button-name-container { color: rgba(255,255,255,0.85) !important; }
+      .bubble-icon { color: #f0a64a !important; }
+      .bubble-icon-container {
+        background: rgba(236,170,70,0.18) !important;
+        border: 1.5px solid rgba(214,150,50,0.85) !important;
+        box-shadow: 0 0 14px rgba(236,170,70,0.45) !important;
+      }
+      /* close button on glass */
+      .bubble-close-button {
+        background: rgba(72,86,110,0.55) !important;
+        border: 1px solid rgba(255,255,255,0.12) !important;
+        box-shadow: 0 4px 14px rgba(20,30,50,0.12) !important;
+      }
+      .bubble-close-button, .bubble-close-button ha-icon, .bubble-close-icon {
+        color: rgba(255,255,255,0.85) !important;
+        --mdc-icon-size: 22px;
+      }
+      /* same background as the start page, darker at night */
+      .bubble-pop-up, .bubble-pop-up-background {
+        background: ${hass.states['sun.sun']?.state === 'below_horizon' ? 'linear-gradient(175deg, #3a4456 0%, #2c3546 45%, #1e2534 100%)' : 'linear-gradient(175deg, #93a2b6 0%, #75849b 45%, #586680 100%)'} !important;
+        opacity: 1 !important;
+      }
+    cards:
+    - type: custom:mod-card
+      card_mod:
+        style: |
+          ha-card {
+            /* outer wrapper: transparent */
+            padding: 2px 0;
+            border-radius: 30px;
+            background: transparent;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            border: none;
+            box-shadow: none;
+
+            /* every card inside: glass tiles with white text */
+            --ha-card-background: rgba(72,86,110,0.42);
+            --card-background-color: rgba(72,86,110,0.42);
+            --ha-card-border-radius: 24px;
+            --ha-card-border-width: 1px;
+            --ha-card-border-color: rgba(255,255,255,0.08);
+            --ha-card-box-shadow: 0 2px 10px rgba(20,30,50,0.10);
+            --primary-text-color: #ffffff;
+            --secondary-text-color: rgba(255,255,255,0.85);
+            --mush-card-secondary-color: rgba(255,255,255,0.85);
+            --state-icon-color: rgba(255,255,255,0.92);
+            --rgb-disabled: 255, 255, 255;
+            --rgb-state-light-off: 255, 255, 255;
+            --mush-rgb-disabled: 255, 255, 255;
+            --slider-bg-color: rgba(255,255,255,0.14);
+            --mush-slider-bg-color: rgba(255,255,255,0.14);
+            --mush-icon-symbol-size: 0.55em;
+            --mush-card-primary-font-weight: 600;
+            --mush-chip-background: rgba(72,86,110,0.42);
+            --mush-chip-border-radius: 18px;
+            --mush-control-border-radius: 14px;
+            --mush-spacing: 10px;
+            --stack-card-gap: 10px;
+            --vertical-stack-card-gap: 10px;
+            --horizontal-stack-card-gap: 10px;
+          }
+      card:
+        type: vertical-stack
+        cards:
+        - type: horizontal-stack
+          cards:
+          - type: custom:mushroom-light-card
+            entity: light.living_room_ceiling
+            name: Ceiling
+            show_brightness_control: true
+            collapsible_controls: true
+            use_light_color: false
+          - type: custom:mushroom-light-card
+            entity: light.living_room_lamp
+            name: Floor lamp
+            show_brightness_control: true
+            collapsible_controls: true
+            use_light_color: true
+        - type: horizontal-stack
+          cards:
+          - type: custom:mushroom-light-card
+            entity: light.kitchen
+            name: Kitchen
+            show_brightness_control: true
+            collapsible_controls: true
+            use_light_color: false
+          - type: custom:mushroom-entity-card
+            entity: switch.tv
+            name: TV
+            tap_action:
+              action: toggle
+        - type: custom:mushroom-title-card
+          title: ''
+          subtitle: Media
+          card_mod:
+            style: |
+              ha-card { background: none !important; border: none !important; box-shadow: none !important; padding: 10px 6px 0 !important; }
+              .header { padding: 0 !important; }
+              .subtitle { font-size: 11px !important; font-weight: 600 !important; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.85) !important; margin: 0 !important; }
+        - type: tile
+          entity: media_player.living_room
+          features:
+          - type: media-player-volume-buttons
